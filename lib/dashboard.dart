@@ -1,7 +1,8 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'diary_home.dart';
-import 'login.dart';
 import 'todo_list_screen.dart';
 import 'weather_screen.dart';
 
@@ -15,6 +16,7 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
+  StreamSubscription<User?>? _authSubscription;
   String? _username;
 
   @override
@@ -23,23 +25,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _loadUsername();
   }
 
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
+  }
+
   void _loadUsername() {
-    final user = _auth.currentUser;
-    if (user != null) {
-      setState(() {
-        _username = user.displayName;
-      });
-    }
+    _authSubscription = _auth.authStateChanges().listen((user) {
+      if (user != null) {
+        setState(() {
+          _username = user.displayName ?? user.email;
+        });
+      }
+    });
   }
 
   Future<void> _logout() async {
     await _auth.signOut();
-    if (mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const LoginPage()),
-      );
-    }
+    // The AuthGate will handle navigation on logout.
   }
 
   @override

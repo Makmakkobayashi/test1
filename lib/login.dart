@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'dashboard.dart';
 import 'create_account.dart';
 import 'forgot_password.dart';
 
@@ -42,9 +41,8 @@ class _LoginPageState extends State<LoginPage> {
         password: _passwordController.text.trim(),
       );
 
-      if (mounted) {
-        Navigator.pushReplacementNamed(context, DashboardScreen.id);
-      }
+      // Removed the conflicting navigation. AuthGate will handle this.
+      
     } on FirebaseAuthException catch (e) {
       String errorMessage;
       switch (e.code) {
